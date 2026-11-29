@@ -145,11 +145,21 @@ You should see the following output:
 Open your browser and navigate to the Studio UI: `https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024`.
 
 * To use Studio, you will need to create a .env file with the relevant API keys
-* Run this from the command line to create these files for module 1 to 5, as an example:
+* Run this from the command line to create these files for module 1 to 5, as an example.
+  It fills in your keys, keeps the commented-out gateway entries from `.env.example`, and
+  leaves any `.env` file that already exists untouched, so re-running it won't erase
+  settings you added:
 ```
 for i in {1..5}; do
-  cp module-$i/studio/.env.example module-$i/studio/.env
-  echo "OPENAI_API_KEY=\"$OPENAI_API_KEY\"" > module-$i/studio/.env
+  env_file="module-$i/studio/.env"
+  if [ -e "$env_file" ]; then
+    echo "Keeping existing $env_file"
+    continue
+  fi
+  echo "OPENAI_API_KEY=\"$OPENAI_API_KEY\"" > "$env_file"
+  if [ "$i" -eq 4 ]; then
+    echo "TAVILY_API_KEY=\"$TAVILY_API_KEY\"" >> "$env_file"
+  fi
+  grep -v -e '^OPENAI_API_KEY=' -e '^TAVILY_API_KEY=' "module-$i/studio/.env.example" >> "$env_file"
 done
-echo "TAVILY_API_KEY=\"$TAVILY_API_KEY\"" >> module-4/studio/.env
 ```
